@@ -107,6 +107,8 @@ summary:focus-visible{outline:3px solid;outline-offset:3px}
  .look{grid-template-columns:1fr}.look figcaption{padding-bottom:36px}
 }
 @media(max-width:420px){button{padding:0 14px}}
+@media(max-height:700px) and (max-width:500px){.copy h1{font-size:52px;margin-bottom:10px}.copy p{font-size:16px;line-height:1.4}form{margin-top:12px}}
+@media(max-height:560px) and (min-width:501px){.hero{min-height:330px}.copy{bottom:8px;width:min(400px,50%)}.copy h1{font-size:min(8.6vw,17vh);margin-bottom:10px}.copy p{font-size:15px;line-height:1.4}form{margin-top:10px}.hint{top:auto;bottom:18px}}
 </style>
 </head>
 <body>
@@ -156,7 +158,7 @@ summary:focus-visible{outline:3px solid;outline-offset:3px}
 </section>
 
 <section class="tones" id="colors" aria-label="Colors">
-  <div class="navy"><canvas data-beads aria-hidden="true"></canvas><p>Move across the fabric to add water.</p><h3>Midnight Navy</h3></div>
+  <div class="navy"><canvas data-beads aria-hidden="true"></canvas><p>Touch the fabric to add water.</p><h3>Midnight Navy</h3></div>
   <div class="onyx"><canvas data-beads aria-hidden="true"></canvas><h3>Onyx</h3></div>
 </section>
 
@@ -248,18 +250,18 @@ void main(){
  vec2 u=(p-rect.xy)/rect.zw;
  vec2 q=(u-vec2(.53,.4))/vec2(.5,.42);
  float base=mix(.12,.94,smoothstep(.5,1.12,length(q)));
- if(phone>.5)base=max(base,smoothstep(.55,.8,s.y));
+ if(phone>0.)base=max(base,smoothstep(phone-.08,phone+.14,s.y));
  float f=base*(1.-texture2D(wipe,s).a);
  vec3 col=scene(p,min(1.,f*1.5));
  col=mix(col,vec3(.885,.9,.925),f*.5);
- if(phone>.5)col=mix(col,vec3(.9,.913,.935),smoothstep(.5,.68,s.y)*.9);
+ if(phone>0.)col=mix(col,vec3(.9,.913,.935),smoothstep(phone-.1,phone+.05,s.y)*.93);
  vec4 d=texture2D(drops,s);
  float a=smoothstep(.3,.42,d.a);
  float sh=smoothstep(.25,.6,texture2D(drops,(p-vec2(1.,4.))/size).a);
  col*=1.-sh*(1.-a)*.2;
  if(a>0.){vec2 n=(d.rg-.5)*2.;float l=length(n);
   vec3 r=scene(p-n*l*70.,0.);
-  if(phone>.5)r=mix(r,vec3(.9,.913,.935),smoothstep(.48,.62,s.y)*.88);
+  if(phone>0.)r=mix(r,vec3(.9,.913,.935),smoothstep(phone-.1,phone+.03,s.y)*.92);
   r*=mix(.66,1.16,smoothstep(-.9,.8,n.y));
   r*=1.-smoothstep(.72,1.,l)*.28;
   r+=smoothstep(.2,.06,distance(n,vec2(-.36,-.48)))*.75;
@@ -282,12 +284,12 @@ const up=(u,src)=>{gl.activeTexture(gl.TEXTURE0+u);gl.texImage2D(gl.TEXTURE_2D,0
 function size(){
   const w=hero.clientWidth,h=hero.clientHeight;if(w===W&&Math.abs(h-H)<90)return;W=w;H=h;D=Math.min(devicePixelRatio||1,2);
   cv.width=W*D;cv.height=H*D;dc.width=W*D;dc.height=H*D;wc.width=W/4;wc.height=H/4;
-  const phone=W<820;let pw=phone?Math.max(W*1.12,H/1.777):Math.min(H/.72/1.777,W*.62);
+  const phone=W<820&&H>W;let pw=phone?Math.max(W*1.12,H/1.777):Math.min(H/.72/1.777,W*.62);
   rect=phone?[(W-pw)/2-W*.02,H*.035,pw,pw*1.777]:[W-pw-W*.05,H*.02,pw,pw*1.777];
   const b=$('.copy h1').getBoundingClientRect(),c=$('.copy p').getBoundingClientRect(),o=hero.getBoundingClientRect().top;box=[b.left+Math.min(b.width,W*.34),b.top-o,c.bottom-o+8];
   drops=[];const n=Math.min(430,W*H/2600);
   for(let i=0;i<n;i++){const q=Math.random();add(R(0,W),R(0,H),1.8+q**5*(phone?11:15))}
-  gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(loc.size,W,H);gl.uniform4f(loc.rect,...rect);gl.uniform1f(loc.dpr,D);gl.uniform1f(loc.phone,phone?1:0);
+  gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(loc.size,W,H);gl.uniform4f(loc.rect,...rect);gl.uniform1f(loc.dpr,D);gl.uniform1f(loc.phone,phone?Math.max(.2,box[1]/H):0);
 }
 function step(){
   if(drops.length<520&&Math.random()<.5)add(R(0,W),R(-10,H),1.6+Math.random()**5*9);
